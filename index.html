@@ -403,17 +403,25 @@
 
             <!-- Right 2 Columns: Live Master Curriculum Inspector -->
             <div class="lg:col-span-2 bg-slate-800/40 border border-slate-800 rounded-xl p-5 flex flex-col">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800 mb-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800 mb-4">
                     <div>
                         <h3 class="text-base font-bold text-white">Master Curriculum Template</h3>
-                        <p class="text-xs text-slate-400">Currently showing assignments for the selected unit in the top dropdown.</p>
+                        <p class="text-xs text-slate-400">Select a unit to inspect, hide/show, or remove assignments across all student boards.</p>
                     </div>
-                    <button onclick="resetToDefaultCurriculum()" class="text-xs text-slate-400 hover:text-rose-400 underline self-start sm:self-auto">
-                        Restore Original Course Defaults
-                    </button>
+                    <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+                        <div class="relative">
+                            <select id="admin-inspector-unit" class="w-56 sm:w-64 appearance-none bg-slate-900 border border-slate-700 text-slate-200 text-xs font-medium rounded-lg px-3 py-2 pr-8 focus:outline-none focus:border-cyan-500 transition cursor-pointer"></select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </div>
+                        </div>
+                        <button onclick="resetToDefaultCurriculum()" class="text-xs text-slate-400 hover:text-rose-400 underline">
+                            Restore Defaults
+                        </button>
+                    </div>
                 </div>
                 <div id="admin-curriculum-list" class="space-y-3 overflow-y-auto max-h-[65vh] pr-1">
-                    <!-- Master tasks listed here with delete option -->
+                    <!-- Master tasks listed here with hide/show & delete options -->
                 </div>
             </div>
         </div>
@@ -1043,22 +1051,24 @@
 
         function getMergedTasksForBoard(board) {
             const progressMap = (board && board.progressMap) ? board.progressMap : {};
-            const masterTasks = (masterCurriculum.tasks || []).map(t => {
-                const state = progressMap[t.id] || {};
-                return {
-                    ...t,
-                    status: state.status || 'backlog',
-                    notes: state.notes || '',
-                    feedback: state.feedback || ''
-                };
-            });
+            const masterTasks = (masterCurriculum.tasks || [])
+                .filter(t => !t.hidden)
+                .map(t => {
+                    const state = progressMap[t.id] || {};
+                    return {
+                        ...t,
+                        status: state.status || 'backlog',
+                        notes: state.notes || '',
+                        feedback: state.feedback || ''
+                    };
+                });
             const customTasks = (board && board.customTasks) ? board.customTasks : [];
             return [...masterTasks, ...customTasks];
         }
 
         function populateUnitDropdowns() {
             const units = Object.values(masterCurriculum.units || {}).sort((a, b) => (a.order || 99) - (b.order || 99));
-            const selectorIds = ['unit-selector', 'new-task-unit', 'admin-task-unit'];
+            const selectorIds = ['unit-selector', 'new-task-unit', 'admin-task-unit', 'admin-inspector-unit'];
 
             selectorIds.forEach(id => {
                 const el = document.getElementById(id);
@@ -1341,22 +1351,30 @@
                 return;
             }
 
-            listEl.innerHTML = tasks.map(t => `
-                <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 flex items-start justify-between gap-4">
+            listEl.innerHTML = tasks.map(t => {
+                const isHidden = !!t.hidden;
+                return `
+                <div class="bg-slate-900/90 border ${isHidden ? 'border-slate-800 opacity-60' : 'border-slate-700/80'} rounded-xl p-4 flex items-start justify-between gap-4 transition">
                     <div>
-                        <div class="flex items-center gap-2 mb-1">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
                             <span class="text-xs font-bold mono text-cyan-400 bg-slate-800 px-2 py-0.5 rounded">Sec ${t.section}</span>
                             <span class="text-xs font-medium px-2 py-0.5 rounded border ${getTypeBadgeStyle(t.type)}">${t.type}</span>
+                            ${isHidden ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30"><i class="fa-solid fa-eye-slash mr-1"></i>Hidden from Students</span>` : ''}
                             ${t.link ? `<a href="${t.link}" target="_blank" class="text-xs text-cyan-400 hover:underline"><i class="fa-solid fa-link"></i> Resource</a>` : ''}
                         </div>
-                        <h4 class="text-sm font-bold text-white">${t.title}</h4>
+                        <h4 class="text-sm font-bold ${isHidden ? 'text-slate-400 line-through' : 'text-white'}">${t.title}</h4>
                         <p class="text-xs text-slate-400 mt-1">${t.desc}</p>
                     </div>
-                    <button onclick="deleteMasterTask('${t.id}')" title="Remove assignment from curriculum" class="text-slate-500 hover:text-rose-400 p-1.5 transition">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="toggleMasterTaskVisibility('${t.id}')" title="${isHidden ? 'Show assignment to students' : 'Hide assignment from students'}" class="${isHidden ? 'text-amber-400 hover:text-emerald-400' : 'text-slate-400 hover:text-amber-300'} p-1.5 rounded-lg hover:bg-slate-800 transition">
+                            <i class="fa-solid ${isHidden ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                        </button>
+                        <button onclick="deleteMasterTask('${t.id}')" title="Remove assignment from curriculum" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-slate-800 transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
 
         // =====================================================================
@@ -1532,7 +1550,7 @@
             activeBoardOwnerId = studentUid;
             switchAppMode('student');
             if (openTaskIdAfter) {
-                openTaskModal(openTaskIdAfter);
+                setTimeout(() => openTaskModal(openTaskIdAfter), 100);
             }
         };
 
@@ -1541,11 +1559,21 @@
             switchAppMode('teacher');
         };
 
-        // Unit Dropdown Change
+        // Unit Dropdown Change (Student Board & Teacher Curriculum Manager)
         const unitSelectorEl = document.getElementById('unit-selector');
         if (unitSelectorEl) {
             unitSelectorEl.addEventListener('change', (e) => {
                 currentUnit = e.target.value;
+                populateUnitDropdowns();
+                renderAllViews();
+            });
+        }
+
+        const adminInspectorUnitEl = document.getElementById('admin-inspector-unit');
+        if (adminInspectorUnitEl) {
+            adminInspectorUnitEl.addEventListener('change', (e) => {
+                currentUnit = e.target.value;
+                populateUnitDropdowns();
                 renderAllViews();
             });
         }
@@ -1726,6 +1754,13 @@
 
             currentUnit = unit;
             e.target.reset();
+            saveMasterCurriculumToCloud();
+        };
+
+        window.toggleMasterTaskVisibility = function(taskId) {
+            const task = (masterCurriculum.tasks || []).find(t => t.id === taskId);
+            if (!task) return;
+            task.hidden = !task.hidden;
             saveMasterCurriculumToCloud();
         };
 
