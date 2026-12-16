@@ -91,50 +91,48 @@
                         </div>
                     </div>
 
-                    <!-- Mode Switcher (Student View vs Teacher Portal) -->
-                    <div class="flex lg:hidden bg-slate-800 p-1 rounded-lg border border-slate-700">
-                        <button onclick="switchAppMode('student')" id="mobile-btn-student" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-cyan-600 text-white">My Board</button>
-                        <button onclick="requestTeacherAccess()" id="mobile-btn-teacher" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white flex items-center gap-1"><i class="fa-solid fa-lock text-[10px]"></i> Teacher</button>
+                    <!-- Mobile Mode Switcher -->
+                    <div class="flex lg:hidden items-center bg-slate-800 p-1 rounded-lg border border-slate-700">
+                        <button id="mobile-btn-student" onclick="switchAppMode('student')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-cyan-600 text-white">Board</button>
+                        <button id="mobile-btn-teacher" onclick="requestTeacherAccess()" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white">Teacher</button>
                     </div>
                 </div>
 
-                <!-- Right Controls: Mode Switcher & Unit Filter -->
+                <!-- Right Controls: Mode Switcher, Unit Selector & Progress -->
                 <div class="flex flex-wrap items-center gap-3">
-                    <!-- Desktop Role Switcher -->
-                    <div class="hidden lg:flex bg-slate-800/90 p-1 rounded-lg border border-slate-700">
-                        <button onclick="switchAppMode('student')" id="btn-mode-student" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-cyan-600 text-white transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-columns"></i> Student Board
+                    <!-- Desktop Mode Switcher -->
+                    <div class="hidden lg:flex items-center bg-slate-800/90 p-1 rounded-lg border border-slate-700/80">
+                        <button id="btn-mode-student" onclick="switchAppMode('student')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-cyan-600 text-white transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-table-columns"></i> Student Board
                         </button>
-                        <button onclick="requestTeacherAccess()" id="btn-mode-teacher" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition flex items-center gap-1.5">
-                            <i id="teacher-lock-icon" class="fa-solid fa-lock"></i> Teacher Portal
+                        <button id="btn-mode-teacher" onclick="requestTeacherAccess()" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition flex items-center gap-1.5">
+                            <i id="teacher-lock-icon" class="fa-solid fa-lock text-amber-400"></i> Teacher Portal
                         </button>
                     </div>
 
-                    <!-- Unit Dropdown Filter (Shared across Student & Teacher Views) -->
-                    <div class="flex items-center gap-2 bg-slate-800/80 p-1.5 rounded-lg border border-slate-700 flex-1 sm:flex-initial">
-                        <label for="unit-selector" class="text-xs font-semibold uppercase tracking-wider text-slate-400 pl-2">
-                            <i class="fa-solid fa-layer-group mr-1 text-cyan-400"></i>Unit:
-                        </label>
-                        <select id="unit-selector" class="bg-slate-900 text-slate-100 text-sm rounded-md px-3 py-1.5 border border-slate-700 focus:outline-none focus:border-cyan-500 cursor-pointer flex-1 sm:w-64">
-                            <!-- Populated dynamically from master curriculum -->
-                        </select>
-                    </div>
-
-                    <!-- Student-Only Action Controls -->
-                    <div id="student-header-controls" class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                        <!-- Overall Unit Progress Bar -->
-                        <div class="flex items-center gap-2.5 bg-slate-800/50 px-3 py-2 rounded-lg border border-slate-700/70">
-                            <div class="text-xs text-slate-400 font-medium hidden sm:block">Progress</div>
-                            <div class="w-20 sm:w-28 bg-slate-700 rounded-full h-2.5 overflow-hidden">
-                                <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    <!-- Unit Dropdown & Progress (Shown when in Student Board mode) -->
+                    <div id="student-header-controls" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                        <div class="relative flex-1 sm:flex-initial">
+                            <select id="unit-selector" class="w-full sm:w-64 appearance-none bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3.5 py-2 pr-8 focus:outline-none focus:border-cyan-500 transition cursor-pointer">
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
                             </div>
-                            <span id="progress-text" class="text-xs font-bold mono text-emerald-400">0%</span>
                         </div>
 
-                        <!-- Add Custom Task Button -->
-                        <button onclick="openNewTaskModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 shadow-lg shadow-cyan-900/20">
+                        <!-- Progress Indicator -->
+                        <div class="flex items-center gap-2.5 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-lg">
+                            <div class="text-xs text-slate-400 font-medium">Unit Progress</div>
+                            <div class="w-20 sm:w-24 bg-slate-700 rounded-full h-2 overflow-hidden">
+                                <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <span id="progress-text" class="text-xs font-bold mono text-cyan-400">0%</span>
+                        </div>
+
+                        <!-- Add Custom Study Task Button -->
+                        <button onclick="openNewTaskModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-lg shadow-cyan-500/20">
                             <i class="fa-solid fa-plus"></i>
-                            <span>Add Note/Task</span>
+                            <span class="hidden sm:inline">Add Study Task</span>
                         </button>
                     </div>
                 </div>
@@ -147,95 +145,98 @@
     <!-- ===================================================================== -->
     <main id="student-view" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
-        <!-- Google Sign-In Prompt Banner (Shown when user is not yet signed in with Google) -->
-        <div id="google-login-banner" class="hidden mb-6 bg-gradient-to-r from-slate-800 to-slate-900 border border-cyan-500/40 rounded-2xl p-6 text-center shadow-xl">
-            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mx-auto mb-3">
-                <i class="fa-brands fa-google text-2xl"></i>
+        <!-- Google SSO Login Gate Banner (Shown until signed in) -->
+        <div id="google-login-banner" class="hidden my-10 max-w-lg mx-auto bg-slate-800/80 border border-cyan-500/30 rounded-2xl p-8 text-center shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mx-auto mb-4">
+                <i class="fa-solid fa-shield-halved text-2xl"></i>
             </div>
-            <h2 class="text-lg font-bold text-white mb-1">Sign in with your School Google Account</h2>
-            <p class="text-xs text-slate-400 max-w-md mx-auto mb-4">Sign in once to automatically load your personal Cybersecurity 1 Scrum Board and sync your progress across any device.</p>
-            <button onclick="signInWithGoogle()" class="inline-flex items-center gap-2.5 bg-white hover:bg-slate-100 text-slate-900 font-semibold text-sm px-5 py-2.5 rounded-xl shadow-lg transition">
-                <i class="fa-brands fa-google text-cyan-600 text-base"></i>
+            <h2 class="text-xl font-bold text-white mb-2">Sign in to Cybersecurity 1</h2>
+            <p class="text-sm text-slate-400 mb-6">Sign in with your school Google account to load your personal Scrum board and sync your progress with your teacher.</p>
+            <button onclick="signInWithGoogle()" class="w-full bg-white hover:bg-slate-100 text-slate-900 font-semibold text-sm py-3 px-5 rounded-xl flex items-center justify-center gap-3 shadow-lg transition">
+                <i class="fa-brands fa-google text-lg text-cyan-600"></i>
                 <span>Continue with Google</span>
             </button>
         </div>
 
-        <!-- Teacher Inspection Banner (Shown only when teacher inspects a student's board) -->
-        <div id="teacher-inspect-banner" class="hidden mb-5 bg-indigo-950/80 border border-indigo-500/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider border border-indigo-500/30">
-                    <i class="fa-solid fa-eye mr-1"></i> Inspecting Student
-                </span>
-                <span class="text-sm text-slate-200">Viewing board for <strong id="inspect-student-name" class="text-white">Student</strong> <span id="inspect-student-id" class="text-xs mono text-slate-400 ml-1"></span></span>
-            </div>
-            <button onclick="exitStudentInspection()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition self-start sm:self-auto">
-                <i class="fa-solid fa-arrow-left mr-1"></i> Back to Teacher Dashboard
-            </button>
-        </div>
-
-        <!-- Unit Banner Info -->
-        <div id="unit-banner" class="mb-6 bg-slate-800/40 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-                <h2 id="banner-title" class="text-base font-semibold text-cyan-300">Loading Unit...</h2>
-                <p id="banner-desc" class="text-xs text-slate-400 mt-0.5"></p>
-            </div>
-            <div class="text-xs text-slate-400 flex items-center gap-2">
-                <i class="fa-solid fa-cloud-arrow-up text-cyan-500"></i>
-                <span>Changes auto-save to your personal student board.</span>
-            </div>
-        </div>
-
-        <!-- 4-Column Board Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
-            
-            <!-- Column 1: Backlog -->
-            <div class="kanban-col bg-slate-800/40 border border-slate-800 rounded-xl flex flex-col max-h-[75vh]" data-status="backlog">
-                <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/60 rounded-t-xl">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-                        <h3 class="font-semibold text-sm text-slate-200">Backlog</h3>
-                    </div>
-                    <span id="count-backlog" class="text-xs font-semibold mono bg-slate-700/80 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        <!-- Student Workspace (Hidden until signed in & verified) -->
+        <div id="student-board-workspace" class="hidden">
+            <!-- Teacher Inspection Banner (Shown only when teacher inspects a student's board) -->
+            <div id="teacher-inspect-banner" class="hidden mb-5 bg-indigo-950/80 border border-indigo-500/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider border border-indigo-500/30">
+                        <i class="fa-solid fa-eye mr-1"></i> Inspecting Student
+                    </span>
+                    <span class="text-sm text-slate-200">Viewing board for <strong id="inspect-student-name" class="text-white">Student</strong> <span id="inspect-student-id" class="text-xs mono text-slate-400 ml-1"></span></span>
                 </div>
-                <div id="col-backlog" class="p-3 flex-1 overflow-y-auto space-y-3 min-h-[250px]"></div>
+                <button onclick="exitStudentInspection()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition self-start sm:self-auto">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Back to Teacher Dashboard
+                </button>
             </div>
 
-            <!-- Column 2: In Progress -->
-            <div class="kanban-col bg-slate-800/40 border border-slate-800 rounded-xl flex flex-col max-h-[75vh]" data-status="in-progress">
-                <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/60 rounded-t-xl">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                        <h3 class="font-semibold text-sm text-slate-200">In Progress</h3>
-                    </div>
-                    <span id="count-in-progress" class="text-xs font-semibold mono bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">0</span>
+            <!-- Unit Banner Info -->
+            <div id="unit-banner" class="mb-6 bg-slate-800/40 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 id="banner-title" class="text-base font-semibold text-cyan-300">Loading Unit...</h2>
+                    <p id="banner-desc" class="text-xs text-slate-400 mt-0.5"></p>
                 </div>
-                <div id="col-in-progress" class="p-3 flex-1 overflow-y-auto space-y-3 min-h-[250px]"></div>
-            </div>
-
-            <!-- Column 3: Ready for Review -->
-            <div class="kanban-col bg-slate-800/40 border border-slate-800 rounded-xl flex flex-col max-h-[75vh]" data-status="review">
-                <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/60 rounded-t-xl">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
-                        <h3 class="font-semibold text-sm text-slate-200">Ready for Review</h3>
-                    </div>
-                    <span id="count-review" class="text-xs font-semibold mono bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full">0</span>
+                <div class="text-xs text-slate-400 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-cyan-500"></i>
+                    <span>Changes auto-save to your personal student board.</span>
                 </div>
-                <div id="col-review" class="p-3 flex-1 overflow-y-auto space-y-3 min-h-[250px]"></div>
             </div>
 
-            <!-- Column 4: Complete -->
-            <div class="kanban-col bg-slate-800/40 border border-slate-800 rounded-xl flex flex-col max-h-[75vh]" data-status="complete">
-                <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/60 rounded-t-xl">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                        <h3 class="font-semibold text-sm text-slate-200">Complete</h3>
+            <!-- 4-Column Board Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
+                
+                <!-- Column 1: Backlog -->
+                <div class="kanban-col bg-slate-800/40 border border-slate-800 rounded-xl flex flex-col max-h-[75vh]" data-status="backlog">
+                    <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/60 rounded-t-xl">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                            <h3 class="font-semibold text-sm text-slate-200">Backlog</h3>
+                        </div>
+                        <span id="count-backlog" class="text-xs font-semibold mono bg-slate-700/80 text-slate-300 px-2 py-0.5 rounded-full">0</span>
                     </div>
-                    <span id="count-complete" class="text-xs font-semibold mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">0</span>
+                    <div id="col-backlog" class="p-3 flex-1 overflow-y-auto space-y-3 min-h-[250px]"></div>
                 </div>
-                <div id="col-complete" class="p-3 flex-1 overflow-y-auto space-y-3 min-h-[250px]"></div>
-            </div>
 
+                <!-- Column 2: In Progress -->
+                <div class="kanban-col bg-slate-800/40 border border-slate-800 rounded-xl flex flex-col max-h-[75vh]" data-status="in-progress">
+                    <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/60 rounded-t-xl">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                            <h3 class="font-semibold text-sm text-slate-200">In Progress</h3>
+                        </div>
+                        <span id="count-in-progress" class="text-xs font-semibold mono bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="col-in-progress" class="p-3 flex-1 overflow-y-auto space-y-3 min-h-[250px]"></div>
+                </div>
+
+                <!-- Column 3: Ready for Review -->
+                <div class="kanban-col bg-slate-800/40 border border-slate-800 rounded-xl flex flex-col max-h-[75vh]" data-status="review">
+                    <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/60 rounded-t-xl">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                            <h3 class="font-semibold text-sm text-slate-200">Ready for Review</h3>
+                        </div>
+                        <span id="count-review" class="text-xs font-semibold mono bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="col-review" class="p-3 flex-1 overflow-y-auto space-y-3 min-h-[250px]"></div>
+                </div>
+
+                <!-- Column 4: Complete -->
+                <div class="kanban-col bg-slate-800/40 border border-slate-800 rounded-xl flex flex-col max-h-[75vh]" data-status="complete">
+                    <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/60 rounded-t-xl">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <h3 class="font-semibold text-sm text-slate-200">Complete</h3>
+                        </div>
+                        <span id="count-complete" class="text-xs font-semibold mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="col-complete" class="p-3 flex-1 overflow-y-auto space-y-3 min-h-[250px]"></div>
+                </div>
+
+            </div>
         </div>
     </main>
 
@@ -599,7 +600,7 @@
         // 0. TEACHER & CLASSROOM ACCESS CONFIG (Customize before going live!)
         // =====================================================================
         const TEACHER_PIN = "122207";
-        const CLASS_JOIN_CODE = "CYBER2026"; // Students can enter this OR use ?code=CYBER2026 in the URL
+        const CLASS_JOIN_CODE = "vz5Npar4"; // Students can enter this OR use ?code=vz5Npar4 in the URL
         const ALLOWED_EMAIL_DOMAIN = "monroelocalschools.com";     // Optional: e.g., "yourschooldistrict.org" (leave "" to allow any Google login)
 
         let isTeacherAuthenticated = false;
@@ -819,14 +820,11 @@
                     await signInWithCustomToken(auth, __initial_auth_token);
                 }
 
-                // Always populate default units immediately so the dropdown is never empty before login
-                populateUnitDropdowns();
-                renderAllViews();
-
                 onAuthStateChanged(auth, async (user) => {
                     const loginBanner = document.getElementById('google-login-banner');
                     const btnSignIn = document.getElementById('btn-google-signin');
                     const btnSignOut = document.getElementById('btn-google-signout');
+                    const workspace = document.getElementById('student-board-workspace');
 
                     if (!user) {
                         currentUser = null;
@@ -836,8 +834,7 @@
                         if (loginBanner) loginBanner.classList.remove('hidden');
                         if (btnSignIn) btnSignIn.classList.remove('hidden');
                         if (btnSignOut) btnSignOut.classList.add('hidden');
-                        populateUnitDropdowns();
-                        renderAllViews();
+                        if (workspace) workspace.classList.add('hidden');
                         return;
                     }
 
@@ -861,13 +858,12 @@
                     activeBoardOwnerId = currentUserId;
                     document.getElementById('display-own-uid').textContent = user.email || currentUserId;
 
+                    populateUnitDropdowns();
                     await bootstrapDatabaseListeners();
                 });
             } catch (err) {
                 console.error("Firebase init error:", err);
-                populateUnitDropdowns();
-                renderAllViews();
-                showToast("Connection issue: running in local preview mode.", "error");
+                showToast("Connection issue: please check your Firebase configuration.", "error");
             }
         }
 
@@ -976,6 +972,8 @@
                         openJoinCodeModal();
                     } else {
                         isClassCodeVerified = true;
+                        const workspace = document.getElementById('student-board-workspace');
+                        if (workspace) workspace.classList.remove('hidden');
                         const freshBoard = createFreshStudentBoard(activeUid, googleName, googleEmail);
                         await setDoc(myBoardRef, freshBoard);
                         if (!currentUser?.displayName) {
@@ -985,6 +983,8 @@
                     }
                 } else {
                     isClassCodeVerified = true;
+                    const workspace = document.getElementById('student-board-workspace');
+                    if (workspace) workspace.classList.remove('hidden');
                     if (googleEmail && !mySnap.data().email) {
                         await setDoc(myBoardRef, { ...mySnap.data(), email: googleEmail }, { merge: true });
                     }
@@ -1089,6 +1089,15 @@
         }
 
         function renderAllViews() {
+            const workspace = document.getElementById('student-board-workspace');
+            if (!currentUser && firebaseConfig) {
+                if (workspace) workspace.classList.add('hidden');
+                return;
+            }
+            if (workspace && (isClassCodeVerified || !firebaseConfig)) {
+                workspace.classList.remove('hidden');
+            }
+
             const activeBoard = allStudentBoards[activeBoardOwnerId];
             if (activeBoard) {
                 document.getElementById('student-name-display').textContent = activeBoard.studentName || 'Student';
@@ -1395,6 +1404,8 @@
             if (entered === CLASS_JOIN_CODE.trim().toUpperCase()) {
                 isClassCodeVerified = true;
                 closeJoinCodeModal();
+                const workspace = document.getElementById('student-board-workspace');
+                if (workspace) workspace.classList.remove('hidden');
                 showToast("Class code accepted! Setting up your board...", "success");
 
                 if (pendingBoardCreation) {
@@ -1516,10 +1527,13 @@
         };
 
         // Unit Dropdown Change
-        document.getElementById('unit-selector').addEventListener('change', (e) => {
-            currentUnit = e.target.value;
-            renderAllViews();
-        });
+        const unitSelectorEl = document.getElementById('unit-selector');
+        if (unitSelectorEl) {
+            unitSelectorEl.addEventListener('change', (e) => {
+                currentUnit = e.target.value;
+                renderAllViews();
+            });
+        }
 
         // Task Details Modal
         window.openTaskModal = function(taskId) {
