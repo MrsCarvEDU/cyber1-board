@@ -778,6 +778,8 @@
         let currentUnit = "unit1";
         let currentMode = "student"; // 'student' | 'teacher'
         let activeModalTaskId = null;
+        let unsubscribeCurriculum = null;
+        let unsubscribeBoards = null;
 
         // Toast Helper (Never uses alert())
         function showToast(message, type = "info") {
@@ -827,9 +829,14 @@
                     const workspace = document.getElementById('student-board-workspace');
 
                     if (!user) {
+                        if (unsubscribeCurriculum) { unsubscribeCurriculum(); unsubscribeCurriculum = null; }
+                        if (unsubscribeBoards) { unsubscribeBoards(); unsubscribeBoards = null; }
                         currentUser = null;
                         currentUserId = null;
                         activeBoardOwnerId = null;
+                        allStudentBoards = {};
+                        isTeacherAuthenticated = false;
+                        isClassCodeVerified = false;
                         document.getElementById('student-name-display').textContent = "Not signed in";
                         if (loginBanner) loginBanner.classList.remove('hidden');
                         if (btnSignIn) btnSignIn.classList.remove('hidden');
@@ -908,6 +915,9 @@
         window.signOutGoogle = async function() {
             if (!auth) return;
             try {
+                if (unsubscribeCurriculum) { unsubscribeCurriculum(); unsubscribeCurriculum = null; }
+                if (unsubscribeBoards) { unsubscribeBoards(); unsubscribeBoards = null; }
+                currentUser = null;
                 await signOut(auth);
                 showToast("Signed out.", "info");
             } catch (err) {
@@ -920,6 +930,9 @@
         // =====================================================================
         async function bootstrapDatabaseListeners() {
             if (!currentUser || !db) return;
+
+            if (unsubscribeCurriculum) { unsubscribeCurriculum(); unsubscribeCurriculum = null; }
+            if (unsubscribeBoards) { unsubscribeBoards(); unsubscribeBoards = null; }
 
             // Public shared path for Master Curriculum & Student Boards so Teacher Dashboard can monitor all students
             const curriculumDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'curriculum', 'master');
@@ -936,7 +949,7 @@
             }
 
             // 2. Listen to Master Curriculum changes in real-time
-            onSnapshot(curriculumDocRef, (snapshot) => {
+            unsubscribeCurriculum = onSnapshot(curriculumDocRef, (snapshot) => {
                 if (snapshot.exists()) {
                     const data = snapshot.data();
                     if (data && data.units && Object.keys(data.units).length > 0) {
@@ -950,6 +963,7 @@
                     renderAllViews();
                 }
             }, (error) => {
+                if (!currentUser) return; // Ignore expected revocation right after sign-out
                 console.warn("Firestore read waiting on Rules:", error.message);
                 showToast("Firestore blocked: Publish 'allow read, write: if request.auth != null;' in Firestore Rules.", "error");
             });
@@ -994,7 +1008,7 @@
             }
 
             // 4. Listen to all Student Boards (Powers both own board & Teacher Dashboard)
-            onSnapshot(boardsCollectionRef, (querySnapshot) => {
+            unsubscribeBoards = onSnapshot(boardsCollectionRef, (querySnapshot) => {
                 const updatedMap = {};
                 querySnapshot.forEach((docSnap) => {
                     updatedMap[docSnap.id] = docSnap.data();
@@ -1002,6 +1016,7 @@
                 allStudentBoards = updatedMap;
                 renderAllViews();
             }, (error) => {
+                if (!currentUser) return; // Ignore expected revocation right after sign-out
                 console.warn("Boards listener waiting on Firestore Rules:", error.message);
                 const fallbackUid = currentUser?.uid || currentUserId;
                 if (fallbackUid && !allStudentBoards[fallbackUid]) {
