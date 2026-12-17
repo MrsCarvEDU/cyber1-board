@@ -506,13 +506,22 @@
 
             <div class="space-y-3 border-t border-slate-800 pt-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1">Workflow Column</label>
-                    <select id="modal-task-status" class="w-full bg-cyber-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-semibold">
-                        <option value="todo">To Do / Backlog</option>
-                        <option value="inprogress">In Progress</option>
-                        <option value="review">Ready for Review</option>
-                        <option value="done">Completed</option>
-                    </select>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Move Card to Column</label>
+                    <input type="hidden" id="modal-task-status" value="todo">
+                    <div id="modal-status-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" data-status="todo" onclick="selectModalTaskStatus('todo')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-slate-400"></span> To Do
+                        </button>
+                        <button type="button" data-status="inprogress" onclick="selectModalTaskStatus('inprogress')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400"></span> In Progress
+                        </button>
+                        <button type="button" data-status="review" onclick="selectModalTaskStatus('review')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Review
+                        </button>
+                        <button type="button" data-status="done" onclick="selectModalTaskStatus('done')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Completed
+                        </button>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1">Student Reflection / Flag / Evidence Link</label>
@@ -765,7 +774,7 @@
         let pendingBoardCreation = null;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cyber-scrum-default';
-       const firebaseConfig = {
+        const firebaseConfig = {
   apiKey: "AIzaSyBuyVeuSUp1MGIbP_lC-R2rLeTEeV668KM",
   authDomain: "cyber-scrum-board.firebaseapp.com",
   projectId: "cyber-scrum-board",
@@ -1237,7 +1246,7 @@
             modalBadge.className = `px-2.5 py-0.5 rounded text-[10px] font-mono font-bold border ${getTaskTypeBadgeClass(task.type)}`;
             document.getElementById('modal-task-title').textContent = task.title;
             document.getElementById('modal-task-desc').textContent = task.desc || "No description provided.";
-            document.getElementById('modal-task-status').value = task.status || 'todo';
+            selectModalTaskStatus(task.status || 'todo');
             document.getElementById('modal-student-notes').value = task.studentNotes || '';
             document.getElementById('modal-teacher-feedback').value = task.teacherFeedback || '';
 
@@ -1263,6 +1272,24 @@
         window.closeTaskModal = function() {
             document.getElementById('task-detail-modal').classList.add('hidden');
             activeModalTaskId = null;
+        };
+
+        window.selectModalTaskStatus = function(status) {
+            document.getElementById('modal-task-status').value = status;
+            const activeStyles = {
+                todo: "bg-slate-700/80 text-white border-slate-400 shadow-sm",
+                inprogress: "bg-cyan-500/20 text-cyan-200 border-cyan-400 shadow-sm",
+                review: "bg-amber-500/20 text-amber-200 border-amber-400 shadow-sm",
+                done: "bg-emerald-500/20 text-emerald-200 border-emerald-400 shadow-sm"
+            };
+            const inactiveStyle = "bg-cyber-800/80 text-slate-400 border-slate-700 hover:border-slate-500 hover:text-slate-200";
+
+            document.querySelectorAll('#modal-status-buttons button').forEach(btn => {
+                const btnStatus = btn.getAttribute('data-status');
+                btn.className = `px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
+                    btnStatus === status ? (activeStyles[btnStatus] || activeStyles.todo) : inactiveStyle
+                }`;
+            });
         };
 
         window.saveTaskModalChanges = async function() {
