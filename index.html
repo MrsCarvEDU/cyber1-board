@@ -614,113 +614,17 @@
         import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =====================================================================
-        // 0. TEACHER & CLASSROOM ACCESS CONFIG (Customize before going live!)
+        // 2. TEACHER, CLASSROOM & FIREBASE CONFIGURATION
         // =====================================================================
-        const TEACHER_PIN = "122207";            // Change this to your secret instructor PIN
-        const CLASS_JOIN_CODE = "vz5Npar4";   // Class join code (or share ?code=vz5Npar4 in invite URL)
-        const ALLOWED_EMAIL_DOMAIN = "monroelocalschools.com";       // Optional: e.g. "yourschooldomain.org" (leave "" to allow any Google account)
+        const TEACHER_PIN = "122207";              // <-- Change to your secret Teacher Portal PIN
+        const CLASS_JOIN_CODE = "vz5Npar4";     // <-- Class join code (or share ?code=vz5Npar4)
+        const ALLOWED_EMAIL_DOMAIN = "monroelocalschools.com";         // <-- Optional: e.g., "yourschool.org" (leave "" for any Google account)
 
         const urlParams = new URLSearchParams(window.location.search);
         const urlCodeParam = (urlParams.get('code') || '').trim().toUpperCase();
         let isClassCodeVerified = !CLASS_JOIN_CODE || (urlCodeParam === CLASS_JOIN_CODE.trim().toUpperCase());
         let pendingBoardCreation = null;
 
-        // =====================================================================
-        // 1. DEFAULT MASTER CURRICULUM (UNITS 1 - 10)
-        // =====================================================================
-        const DEFAULT_CURRICULUM = {
-            unit1: {
-                title: "Unit 1 - Cybersecurity Foundations & Digital Hygiene",
-                description: "Explore cybersecurity careers, online privacy, digital footprints, social engineering, and password security.",
-                tasks: [
-                    { id: "u1-t1", section: "1.1", title: "Activity 1.1.1: Cybersecurity Careers Exploration", type: "Activity", desc: "Research three cybersecurity roles (e.g., SOC Analyst, Penetration Tester, Security Architect) and summarize daily tasks and certifications." },
-                    { id: "u1-t2", section: "1.1", title: "Lab 1.1.2: Assessing Your Digital Footprint", type: "Lab", desc: "Audit privacy settings across common web browsers and social platforms; document ways to minimize passive tracking." },
-                    { id: "u1-t3", section: "1.2", title: "Activity 1.2.1: Phishing & Social Engineering Anatomy", type: "Activity", desc: "Analyze sample emails and text messages to identify red flags: spoofed domains, urgency cues, and malicious payloads." },
-                    { id: "u1-t4", section: "1.2", title: "Lab 1.2.2: Password Entropy & Multi-Factor Auth", type: "Lab", desc: "Compare password crack times using length vs. complexity, and configure authenticator-based 2FA concepts." },
-                    { id: "u1-t5", section: "1.3", title: "Project 1.3.1: Personal Security Hardening Plan", type: "Project", desc: "Create a step-by-step digital hygiene checklist for securing home Wi-Fi, mobile devices, and cloud accounts." }
-                ]
-            },
-            unit2: {
-                title: "Unit 2 - Linux Command Line & System Administration",
-                description: "Master essential Linux terminal navigation, file permissions, user management, and log inspection.",
-                tasks: [
-                    { id: "u2-t1", section: "2.1", title: "Lab 2.1.1: Terminus CLI Adventure", type: "Lab", desc: "Practice cd, ls, cat, grep, and mv commands by navigating through the interactive Terminus command-line game.", link: "https://web.mit.edu/mprat/Public/web/Terminus/Web/main.html", linkText: "Launch Terminus" },
-                    { id: "u2-t2", section: "2.1", title: "Classwork 2.1.2: Linux Directory Hierarchy", type: "Classwork", desc: "Map the purpose of /etc, /var/log, /home, /bin, and /root in a standard Linux filesystem." },
-                    { id: "u2-t3", section: "2.2", title: "Lab 2.2.1: File Permissions (chmod & chown)", type: "Lab", desc: "Calculate octal permission values (755, 640, 600) and restrict sensitive configuration files from unauthorized users." },
-                    { id: "u2-t4", section: "2.3", title: "Lab 2.3.1: Hunting Rogue Processes & Logs", type: "Lab", desc: "Use ps, top, grep, and tail on /var/log/auth.log to detect failed SSH login attempts." }
-                ]
-            },
-            unit3: {
-                title: "Unit 3 - Networking Fundamentals & Packet Analysis",
-                description: "Understand the OSI/TCP-IP models, IP addressing, DNS, HTTP/HTTPS, and inspect live traffic with Wireshark.",
-                tasks: [
-                    { id: "u3-t1", section: "3.1", title: "Activity 3.1.1: OSI Model Layer Troubleshooting", type: "Activity", desc: "Diagnose network outages by mapping symptoms and protocols (ARP, IP, TCP, HTTP) to Layers 1–7." },
-                    { id: "u3-t2", section: "3.2", title: "Lab 3.2.1: Subnetting & Network Reconnaissance", type: "Lab", desc: "Use ping, traceroute, nslookup, and ip/ifconfig to map local network gateways and DNS resolution." },
-                    { id: "u3-t3", section: "3.3", title: "Lab 3.3.1: Wireshark Packet Capture Analysis", type: "Lab", desc: "Filter PCAP files to extract plaintext HTTP credentials, DNS queries, and suspicious TCP handshakes." }
-                ]
-            },
-            unit4: {
-                title: "Unit 4 - Cryptography & Encoding",
-                description: "Differentiate encoding, hashing, symmetric encryption, and asymmetric PKI using CyberChef.",
-                tasks: [
-                    { id: "u4-t1", section: "4.1", title: "Lab 4.1.1: Classical Ciphers & Encoding in CyberChef", type: "Lab", desc: "Decode Base64, Hex, ROT13, and Vigenère messages using CyberChef recipes.", link: "https://gchq.github.io/CyberChef/", linkText: "Open CyberChef" },
-                    { id: "u4-t2", section: "4.2", title: "Lab 4.2.1: Cryptographic Hashing & Integrity (SHA-256)", type: "Lab", desc: "Demonstrate the avalanche effect by generating SHA-256 checksums and verifying file integrity." },
-                    { id: "u4-t3", section: "4.3", title: "Activity 4.3.1: TLS Handshake & Digital Certificates", type: "Activity", desc: "Inspect an HTTPS website certificate chain to verify the Certificate Authority, validity dates, and public key." }
-                ]
-            },
-            unit5: {
-                title: "Unit 5 - Web Application Security",
-                description: "Identify and remediate common web vulnerabilities including SQL Injection, XSS, and CSRF.",
-                tasks: [
-                    { id: "u5-t1", section: "5.1", title: "Lab 5.1.1: Interactive Web Vulnerabilities (Hacksplaining)", type: "Lab", desc: "Complete interactive lessons on SQL Injection, Cross-Site Scripting (XSS), and Clickjacking.", link: "https://www.hacksplaining.com/lessons", linkText: "Open Hacksplaining" },
-                    { id: "u5-t2", section: "5.2", title: "Lab 5.2.1: Input Sanitization & Parameterized Queries", type: "Lab", desc: "Patch vulnerable login and search snippets to prevent malicious SQL and JavaScript injection." }
-                ]
-            },
-            unit6: {
-                title: "Unit 6 - Threats, Malware & Vulnerability Management",
-                description: "Classify malware families, understand CVEs/CVSS scoring, and practice patch management.",
-                tasks: [
-                    { id: "u6-t1", section: "6.1", title: "Activity 6.1.1: Malware Taxonomy & Ransomware Case Study", type: "Activity", desc: "Compare Trojans, worms, rootkits, and ransomware attack vectors using real-world incident reports." },
-                    { id: "u6-t2", section: "6.2", title: "Lab 6.2.1: CVE Research & CVSS Severity Scoring", type: "Lab", desc: "Look up recent vulnerabilities in the NVD database and prioritize remediation based on CVSS metrics." }
-                ]
-            },
-            unit7: {
-                title: "Unit 7 - Network Defense & Firewalls",
-                description: "Configure firewall rules, network segmentation, VPNs, and Intrusion Detection Systems (IDS).",
-                tasks: [
-                    { id: "u7-t1", section: "7.1", title: "Lab 7.1.1: Writing Stateful Firewall ACL Rules", type: "Lab", desc: "Design inbound and outbound allow/deny rules to protect a web server DMZ while blocking unauthorized ports." },
-                    { id: "u7-t2", section: "7.2", title: "Activity 7.2.1: Defense-in-Depth Architecture Diagram", type: "Activity", desc: "Design a layered enterprise network incorporating VLANs, VPN gateways, and IDS sensors." }
-                ]
-            },
-            unit8: {
-                title: "Unit 8 - Ethical Hacking & CTF Challenges",
-                description: "Apply reconnaissance, enumeration, and exploitation concepts ethically in Capture The Flag challenges.",
-                tasks: [
-                    { id: "u8-t1", section: "8.1", title: "Lab 8.1.1: picoCTF Practice Gym", type: "Lab", desc: "Solve beginner challenges across General Skills, Web Exploitation, and Forensics on picoCTF.", link: "https://play.picoctf.org/practice", linkText: "Open picoCTF" },
-                    { id: "u8-t2", section: "8.2", title: "Lab 8.2.1: CYBER.ORG Range Lab", type: "Lab", desc: "Complete the assigned virtual lab environment in the CYBER.ORG Range and submit your completion flag.", link: "https://range.cyber.org/", linkText: "Launch CYBER.ORG Range" }
-                ]
-            },
-            unit9: {
-                title: "Unit 9 - Incident Response & Digital Forensics",
-                description: "Follow the NIST Incident Response lifecycle, preserve chain of custody, and analyze forensic artifacts.",
-                tasks: [
-                    { id: "u9-t1", section: "9.1", title: "Activity 9.1.1: NIST Incident Response Tabletop", type: "Activity", desc: "Walk through Preparation, Detection, Containment, Eradication, and Recovery for a simulated breach." },
-                    { id: "u9-t2", section: "9.2", title: "Lab 9.2.1: File Carving & Metadata Forensics", type: "Lab", desc: "Inspect EXIF metadata and recover hidden artifacts from disk/image samples while maintaining chain of custody." }
-                ]
-            },
-            unit10: {
-                title: "Unit 10 - Ethics, Law & Capstone Assessment",
-                description: "Examine cyber law, responsible disclosure, acceptable use policies, and complete the final capstone.",
-                tasks: [
-                    { id: "u10-t1", section: "10.1", title: "Activity 10.1.1: CFAA & Ethical Disclosure Scenarios", type: "Activity", desc: "Evaluate grey-hat vs. white-hat scenarios under the Computer Fraud and Abuse Act and bug bounty rules." },
-                    { id: "u10-t2", section: "10.2", title: "Project 10.2.1: Cybersecurity 1 Capstone Audit", type: "Project", desc: "Conduct a comprehensive security assessment and present remediation recommendations for a mock organization." }
-                ]
-            }
-        };
-
-        // =====================================================================
-        // 2. FIREBASE CONFIGURATION & GLOBAL STATE
-        // =====================================================================
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cyber-scrum-default';
         const firebaseConfig = {
   apiKey: "AIzaSyBuyVeuSUp1MGIbP_lC-R2rLeTEeV668KM",
@@ -731,6 +635,7 @@
   appId: "1:410213268829:web:2671a234aec38fa9b9fcb4",
   measurementId: "G-EZ7DYKJTC0"
 };
+        // <-- Replace the line above with your firebaseConfig = { apiKey: "...", ... }; object on GitHub!
 
         let auth = null;
         let db = null;
@@ -1071,26 +976,43 @@
                 Personal: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
             };
             const badgeClass = typeColors[task.type] || typeColors.Lab;
+            const hasNotes = Boolean(task.studentNotes && task.studentNotes.trim());
+            const hasFeedback = Boolean(task.teacherFeedback && task.teacherFeedback.trim());
 
             return `
-                <div draggable="true" ondragstart="handleDragStart(event, '${task.id}')" ondragend="handleDragEnd(event)" onclick="openTaskModal('${task.id}')"
-                     class="task-card cursor-pointer bg-cyber-800/90 hover:bg-cyber-800 border border-slate-700/80 hover:border-cyan-500/50 rounded-xl p-3.5 shadow-md">
+                <div draggable="true"
+                     ondragstart="handleDragStart(event, '${task.id}')"
+                     ondragend="handleDragEnd(event)"
+                     onclick="openTaskModal('${task.id}')"
+                     class="task-card cursor-pointer bg-cyber-800/95 hover:bg-cyber-800 border ${hasFeedback ? 'border-amber-500/50' : 'border-slate-700/80 hover:border-cyan-500/50'} rounded-xl p-3.5 shadow-md group">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${badgeClass}">${escapeHTML(task.type || 'Task')}</span>
-                        ${task.section ? `<span class="text-[10px] font-mono text-slate-400">§ ${escapeHTML(task.section)}</span>` : ''}
-                    </div>
-                    <h4 class="text-xs sm:text-sm font-bold text-white leading-snug mb-1.5">${escapeHTML(task.title)}</h4>
-                    <p class="text-[11px] text-slate-400 line-clamp-2 mb-2.5">${escapeHTML(task.desc || '')}</p>
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-700/60 text-[11px]">
-                        <div class="flex items-center gap-2">
-                            ${task.studentNotes ? `<span class="text-cyan-400" title="Student notes attached"><i class="fa-solid fa-file-lines"></i></span>` : ''}
-                            ${task.teacherFeedback ? `<span class="text-amber-400" title="Instructor feedback"><i class="fa-solid fa-comment-dots"></i></span>` : ''}
-                            ${task.link ? `<a href="${escapeHTML(task.link)}" target="_blank" onclick="event.stopPropagation()" class="text-cyan-300 hover:underline font-semibold"><i class="fa-solid fa-arrow-up-right-from-square mr-0.5"></i>Tool</a>` : ''}
-                        </div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${badgeClass}">
+                            ${escapeHTML(task.type || 'Lab')}
+                        </span>
                         <div class="flex items-center gap-1" onclick="event.stopPropagation()">
-                            ${task.status !== 'todo' ? `<button onclick="moveTaskStep('${task.id}', -1)" title="Move Left" class="p-1 rounded bg-slate-700/70 hover:bg-slate-600 text-slate-300"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>` : ''}
-                            ${task.status !== 'done' ? `<button onclick="moveTaskStep('${task.id}', 1)" title="Move Right" class="p-1 rounded bg-slate-700/70 hover:bg-cyan-600 text-slate-200"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>` : ''}
+                            ${task.status !== 'todo' ? `<button onclick="moveTaskStep('${task.id}', -1)" title="Move Left" class="w-6 h-6 rounded-md bg-slate-900/80 hover:bg-slate-700 text-slate-400 hover:text-white text-[10px] flex items-center justify-center transition"><i class="fa-solid fa-chevron-left"></i></button>` : ''}
+                            ${task.status !== 'done' ? `<button onclick="moveTaskStep('${task.id}', 1)" title="Move Right" class="w-6 h-6 rounded-md bg-slate-900/80 hover:bg-cyan-600 text-slate-400 hover:text-white text-[10px] flex items-center justify-center transition"><i class="fa-solid fa-chevron-right"></i></button>` : ''}
                         </div>
+                    </div>
+
+                    <h4 class="text-xs sm:text-sm font-bold text-white group-hover:text-cyan-200 leading-snug mb-1.5">
+                        ${escapeHTML(task.title)}
+                    </h4>
+                    <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed mb-2.5">
+                        ${escapeHTML(task.desc || '')}
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/60 text-[11px]">
+                        <div class="flex items-center gap-2">
+                            ${hasNotes ? `<span class="inline-flex items-center gap-1 text-cyan-400 font-mono" title="Student notes attached"><i class="fa-solid fa-file-lines"></i> Note</span>` : ''}
+                            ${hasFeedback ? `<span class="inline-flex items-center gap-1 text-amber-400 font-mono font-bold" title="Instructor feedback"><i class="fa-solid fa-comment-dots"></i> Feedback</span>` : ''}
+                        </div>
+                        ${task.link ? `
+                            <a href="${escapeHTML(task.link)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200 font-semibold">
+                                <span>${escapeHTML(task.linkText || 'Open')}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                            </a>
+                        ` : `<span class="text-slate-500 font-mono text-[10px]">Details <i class="fa-solid fa-angle-right"></i></span>`}
                     </div>
                 </div>
             `;
@@ -1653,6 +1575,17 @@
             }
         };
 
+        window.resetMasterCurriculumToDefaults = async function() {
+            if (!db) return;
+            try {
+                const curriculumDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'curriculum', 'master');
+                await setDoc(curriculumDocRef, { units: DEFAULT_CURRICULUM, updatedAt: Date.now() });
+                showToast("All 10 Cybersecurity 1 units restored to cloud!");
+            } catch (err) {
+                console.error("Restore curriculum error:", err);
+                showToast("Could not restore default curriculum.", "error");
+            }
+        };
         // =====================================================================
         // 9. HELPERS & DROPDOWN SYNC
         // =====================================================================
