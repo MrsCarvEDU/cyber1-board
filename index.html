@@ -421,9 +421,14 @@
                             <h3 class="text-sm font-extrabold text-white">Master Curriculum Template</h3>
                             <p class="text-xs text-slate-400">Use the eyeball icon to hide assignments from students without deleting them.</p>
                         </div>
-                        <select id="admin-inspector-unit" onchange="changeAdminInspectorUnit(this.value)" class="bg-cyber-800 border border-slate-700 text-white text-xs font-bold rounded-xl px-3.5 py-2 focus:outline-none focus:border-cyan-500">
-                            <!-- Populated dynamically -->
-                        </select>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="resetMasterCurriculumToDefaults()" title="Push all 10 default Cybersecurity 1 units to Firestore" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition">
+                                <i class="fa-solid fa-rotate mr-1"></i> Restore Default 10 Units
+                            </button>
+                            <select id="admin-inspector-unit" onchange="changeAdminInspectorUnit(this.value)" class="bg-cyber-800 border border-slate-700 text-white text-xs font-bold rounded-xl px-3.5 py-2 focus:outline-none focus:border-cyan-500">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
                     </div>
                     <div id="admin-curriculum-list" class="space-y-3">
                         <!-- Populated dynamically -->
@@ -726,7 +731,7 @@
         let pendingBoardCreation = null;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cyber-scrum-default';
-        const firebaseConfig = {
+       const firebaseConfig = {
   apiKey: "AIzaSyBuyVeuSUp1MGIbP_lC-R2rLeTEeV668KM",
   authDomain: "cyber-scrum-board.firebaseapp.com",
   projectId: "cyber-scrum-board",
@@ -960,8 +965,12 @@
             // Realtime Curriculum Listener
             if (unsubscribeCurriculum) unsubscribeCurriculum();
             unsubscribeCurriculum = onSnapshot(curriculumDocRef, (snap) => {
-                if (snap.exists() && snap.data().units) {
+                if (snap.exists() && snap.data().units && Object.keys(snap.data().units).length > 0) {
                     masterCurriculum = snap.data().units;
+                    populateUnitDropdowns();
+                    renderAllViews();
+                } else {
+                    masterCurriculum = JSON.parse(JSON.stringify(DEFAULT_CURRICULUM));
                     populateUnitDropdowns();
                     renderAllViews();
                 }
