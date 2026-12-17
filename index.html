@@ -731,7 +731,7 @@
         let pendingBoardCreation = null;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cyber-scrum-default';
-       const firebaseConfig = {
+        const firebaseConfig = {
   apiKey: "AIzaSyBuyVeuSUp1MGIbP_lC-R2rLeTEeV668KM",
   authDomain: "cyber-scrum-board.firebaseapp.com",
   projectId: "cyber-scrum-board",
@@ -964,13 +964,21 @@
 
             // Realtime Curriculum Listener
             if (unsubscribeCurriculum) unsubscribeCurriculum();
-            unsubscribeCurriculum = onSnapshot(curriculumDocRef, (snap) => {
+            unsubscribeCurriculum = onSnapshot(curriculumDocRef, async (snap) => {
                 if (snap.exists() && snap.data().units && Object.keys(snap.data().units).length > 0) {
-                    masterCurriculum = snap.data().units;
+                    const loadedUnits = snap.data().units;
+                    const totalLoadedTasks = Object.values(loadedUnits).reduce((sum, u) => sum + ((u.tasks && u.tasks.length) || 0), 0);
+                    if (totalLoadedTasks === 0) {
+                        masterCurriculum = JSON.parse(JSON.stringify(DEFAULT_CURRICULUM));
+                        await setDoc(curriculumDocRef, { units: masterCurriculum, updatedAt: Date.now() });
+                    } else {
+                        masterCurriculum = loadedUnits;
+                    }
                     populateUnitDropdowns();
                     renderAllViews();
                 } else {
                     masterCurriculum = JSON.parse(JSON.stringify(DEFAULT_CURRICULUM));
+                    await setDoc(curriculumDocRef, { units: masterCurriculum, updatedAt: Date.now() });
                     populateUnitDropdowns();
                     renderAllViews();
                 }
@@ -1583,7 +1591,13 @@
             const tasks = unitData.tasks || [];
 
             if (tasks.length === 0) {
-                listEl.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">No assignments in this unit yet.</div>`;
+                listEl.innerHTML = `
+                    <div class="text-xs text-slate-400 py-8 text-center space-y-3">
+                        <p>No assignments in this unit yet.</p>
+                        <button onclick="resetMasterCurriculumToDefaults()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition">
+                            <i class="fa-solid fa-rotate mr-1.5"></i> Restore Default 10 Units Now
+                        </button>
+                    </div>`;
                 return;
             }
 
