@@ -765,7 +765,7 @@
         let pendingBoardCreation = null;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cyber-scrum-default';
-        const firebaseConfig = {
+       const firebaseConfig = {
   apiKey: "AIzaSyBuyVeuSUp1MGIbP_lC-R2rLeTEeV668KM",
   authDomain: "cyber-scrum-board.firebaseapp.com",
   projectId: "cyber-scrum-board",
@@ -1118,15 +1118,7 @@
         }
 
         function buildTaskCardHTML(task) {
-            const typeColors = {
-                Lab: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
-                Activity: "bg-purple-500/15 text-purple-300 border-purple-500/30",
-                Project: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-                Classwork: "bg-blue-500/15 text-blue-300 border-blue-500/30",
-                Quiz: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-                Personal: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-            };
-            const badgeClass = typeColors[task.type] || typeColors.Lab;
+            const badgeClass = getTaskTypeBadgeClass(task.type);
             const hasNotes = Boolean(task.studentNotes && task.studentNotes.trim());
             const hasFeedback = Boolean(task.teacherFeedback && task.teacherFeedback.trim());
 
@@ -1240,7 +1232,9 @@
             const task = tasks.find(t => t.id === taskId);
             if (!task) return;
 
-            document.getElementById('modal-task-badge').textContent = (task.type || 'TASK').toUpperCase();
+            const modalBadge = document.getElementById('modal-task-badge');
+            modalBadge.textContent = (task.type || 'TASK').toUpperCase();
+            modalBadge.className = `px-2.5 py-0.5 rounded text-[10px] font-mono font-bold border ${getTaskTypeBadgeClass(task.type)}`;
             document.getElementById('modal-task-title').textContent = task.title;
             document.getElementById('modal-task-desc').textContent = task.desc || "No description provided.";
             document.getElementById('modal-task-status').value = task.status || 'todo';
@@ -1637,11 +1631,12 @@
 
             listEl.innerHTML = tasks.map((task, idx) => {
                 const isHidden = Boolean(task.hidden);
+                const badgeClass = getTaskTypeBadgeClass(task.type);
                 return `
                     <div class="flex items-start justify-between gap-3 p-3.5 rounded-xl border ${isHidden ? 'bg-slate-900/50 border-slate-800 opacity-60' : 'bg-cyber-800/80 border-slate-700'}">
                         <div>
                             <div class="flex items-center gap-2 mb-1">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300">${escapeHTML(task.type || 'Lab')}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${badgeClass}">${escapeHTML(task.type || 'Lab')}</span>
                                 ${task.section ? `<span class="text-[11px] font-mono text-slate-400">§ ${escapeHTML(task.section)}</span>` : ''}
                                 ${isHidden ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300">Hidden from Students</span>` : ''}
                             </div>
@@ -1746,6 +1741,19 @@
         // =====================================================================
         // 9. HELPERS & DROPDOWN SYNC
         // =====================================================================
+        function getTaskTypeBadgeClass(type) {
+            const normalized = String(type || 'Lab').trim().toLowerCase();
+            const typeColors = {
+                lab: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40",
+                activity: "bg-purple-500/15 text-purple-300 border-purple-500/40",
+                project: "bg-amber-500/15 text-amber-300 border-amber-500/40",
+                classwork: "bg-blue-500/15 text-blue-300 border-blue-500/40",
+                quiz: "bg-rose-500/15 text-rose-300 border-rose-500/40",
+                personal: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+            };
+            return typeColors[normalized] || typeColors.lab;
+        }
+
         function populateUnitDropdowns() {
             const keys = Object.keys(masterCurriculum).sort((a, b) => {
                 const numA = parseInt(a.replace(/\D/g, ''), 10) || 0;
